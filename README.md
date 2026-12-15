@@ -12,19 +12,7 @@ The remote uses the browser's `BroadcastChannel` API, which syncs tabs and windo
 
 ## Publish with GitHub Pages
 
-1. Create a GitHub repository named `mummys-christmas-game-show`.
-2. From this project directory, commit and push the files:
-
-   ```sh
-   git add index.html README.md
-   git commit -m "Add Christmas game show"
-   git remote add origin https://github.com/YOUR-USERNAME/mummys-christmas-game-show.git
-   git push -u origin main
-   ```
-
-3. In the repository, open **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/(root)`, then save.
-5. GitHub Pages will show the published URL in the same settings page after its first deployment.
+The game is at the repository root. In `mum_app`, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/(root)`, then save. GitHub Pages will show the published URL in the same settings page after deployment.
 
 No package installation, build step, or secrets are required.
 
