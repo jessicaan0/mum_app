@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#21090d">
+  <meta name="description" content="A Christmas quiz show for Mummy. Five questions, five clues and one very special surprise.">
+  <title>Mummy's Christmas Game Show</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #19090c;
+      --wine: #310b12;
+      --cranberry: #861723;
+      --red: #c62837;
+      --cream: #fff8e9;
+      --paper: #f2e8d2;
+      --gold: #d7ad57;
+      --gold-light: #ffe7a7;
+      --muted: #c8b9b8;
+      --green: #64c794;
+      font-family: system-ui, sans-serif;
+      color: var(--cream);
+      background: var(--ink);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--ink); }
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .serif { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; }
+    .eyebrow { color: var(--gold-light); font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .gold-button {
+      min-height: 56px; padding: 0 30px; border: 1px solid #fff0bd; border-radius: 999px;
+      background: linear-gradient(180deg, #ffe8ad, #d5aa51 76%, #a87935); color: #341017;
+      box-shadow: 0 12px 30px #0006, inset 0 1px #fff9; cursor: pointer; font-weight: 900;
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .gold-button:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .ghost-button {
+      min-height: 48px; padding: 0 22px; border: 1px solid #f4d89388; border-radius: 999px;
+      background: #ffffff0b; color: var(--cream); cursor: pointer; font-weight: 800;
+    }
+
+    .picker {
+      position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px;
+      background: radial-gradient(ellipse at 50% 18%, #7e1724 0, #401017 34%, #16070a 82%);
+    }
+    .picker-inner { width: min(700px, 100%); text-align: center; }
+    .seal {
+      width: 118px; height: 118px; margin: 0 auto 22px; display: grid; place-items: center;
+      border: 2px solid var(--gold); border-radius: 50%; background: radial-gradient(circle, #c72937, #59101b 67%, #21090d 68%);
+      box-shadow: 0 18px 48px #0008, inset 0 0 0 7px #310b12; font-size: 56px;
+    }
+    .picker h1 { margin: 0; font-size: clamp(2.8rem, 8vw, 5.4rem); line-height: .96; }
+    .picker p { max-width: 530px; margin: 20px auto 28px; color: #e2d3d0; line-height: 1.65; }
+    .device-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .device-choice {
+      min-height: 150px; padding: 18px; border: 1px solid #f4d89377; border-radius: 20px;
+      background: linear-gradient(145deg, #ffffff12, #ffffff04); color: var(--cream); cursor: pointer;
+      transition: transform .2s, border-color .2s, background .2s;
+    }
+    .device-choice:hover { transform: translateY(-3px); border-color: var(--gold-light); background: #c628372b; }
+    .device-choice .icon { display: block; font-size: 34px; }
+    .device-choice strong { display: block; margin: 8px 0 3px; font-size: 1.08rem; }
+    .device-choice small { color: var(--muted); }
+    .connection-note { margin: 18px auto 0 !important; color: #bdaeb0 !important; font-size: .83rem; }
+
+    .app { min-height: 100vh; overflow: hidden; position: relative; isolation: isolate; background:
+      radial-gradient(ellipse at 50% 5%, #751622 0, transparent 40%),
+      radial-gradient(ellipse at 50% 100%, #54121b 0, transparent 36%), #1a080c; }
+    .app:before { position: absolute; z-index: -1; inset: 0; content: ""; opacity: .14; pointer-events: none;
+      background-image: linear-gradient(#f4d8931a 1px, transparent 1px), linear-gradient(90deg, #f4d8931a 1px, transparent 1px);
+      background-size: 44px 44px; mask-image: radial-gradient(ellipse, #000 15%, transparent 78%); }
+    .topbar { height: 86px; padding: 12px clamp(18px, 4vw, 64px); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; font: 1.3rem "DM Serif Display", Georgia, serif; }
+    .brand-mark { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--gold); border-radius: 50%; background: var(--cranberry); box-shadow: inset 0 0 0 4px #310b12; color: var(--gold-light); font-size: 1.5rem; }
+    .connection { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: .83rem; }
+    .connection i { width: 9px; height: 9px; border-radius: 50%; background: #9c8b8d; }
+    .connection i.online { background: #70daa5; box-shadow: 0 0 12px #70daa5; }
+    .stage { min-height: calc(100vh - 86px); display: grid; place-items: center; padding: 24px clamp(18px, 5vw, 80px) 52px; }
+    .screen { width: min(1440px, 100%); margin: auto; animation: enter .45s ease both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
+    .welcome { display: grid; grid-template-columns: minmax(280px, .92fr) 1.08fr; align-items: center; gap: clamp(28px, 6vw, 86px); }
+    .hero-art { display: grid; place-items: center; min-height: 430px; position: relative; }
+    .hero-halo { position: absolute; width: min(34vw, 420px); aspect-ratio: 1; border: 1px solid #f4d89338; border-radius: 50%; box-shadow: 0 0 0 42px #c628370f, 0 0 0 84px #c6283709; }
+    .hero-gift { width: min(260px, 54vw); aspect-ratio: 1.12; position: relative; border-radius: 12px; background: linear-gradient(135deg, #ee4450, #941522); box-shadow: 0 32px 55px #0008; }
+    .hero-gift:before { position: absolute; z-index: 1; top: 0; bottom: 0; left: 42%; width: 16%; content: ""; background: linear-gradient(90deg, #9d742f, #ffe8a3, #a77732); }
+    .hero-gift:after { position: absolute; z-index: 2; top: -10%; left: -5%; width: 110%; height: 24%; content: ""; border-radius: 12px; background: linear-gradient(#fa6570, #bb1f30); box-shadow: 0 6px 12px #0004; }
+    .hero-bow { position: absolute; z-index: 3; top: -35%; left: 25%; width: 50%; height: 40%; }
+    .hero-bow:before, .hero-bow:after { position: absolute; top: 8%; width: 64%; height: 78%; content: ""; border: 12px solid var(--gold-light); border-radius: 65% 65% 20% 65%; }
+    .hero-bow:before { left: -20%; transform: rotate(20deg); }
+    .hero-bow:after { right: -20%; transform: scaleX(-1) rotate(20deg); }
+    .live-pill { display: inline-flex; align-items: center; gap: 9px; padding: 9px 14px; border-radius: 999px; background: var(--red); color: white; font-size: .76rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .live-pill i { width: 8px; height: 8px; border-radius: 50%; background: white; animation: blink 1.4s ease infinite; }
+    @keyframes blink { 50% { opacity: .25; } }
+    .welcome h1 { margin: 20px 0 14px; font: clamp(3rem, 6.7vw, 6.4rem)/.92 "DM Serif Display", Georgia, serif; letter-spacing: -.025em; }
+    .welcome .subhead { color: var(--gold-light); font: italic clamp(1.5rem, 2.8vw, 2.6rem) "DM Serif Display", Georgia, serif; }
+    .welcome-copy { max-width: 660px; margin: 18px 0 26px; color: #e1d3d1; font-size: clamp(1rem, 1.6vw, 1.35rem); line-height: 1.65; }
+    .key-hint { display: inline-block; margin-left: 12px; color: var(--muted); font-size: .84rem; }
+
+    .quiz-grid { display: grid; grid-template-columns: minmax(190px, .75fr) minmax(450px, 2fr) minmax(190px, .75fr); gap: clamp(16px, 2.5vw, 38px); align-items: start; }
+    .panel-heading { margin: 0 0 12px; color: var(--gold-light); font: 1.55rem "DM Serif Display", Georgia, serif; }
+    .clue { min-height: 96px; margin-bottom: 10px; padding: 12px 12px 12px 42px; position: relative; border: 1px solid #f4d89338; border-radius: 12px 12px 12px 28px; background: #ffffff08; color: #b6a6a6; font-size: .85rem; }
+    .clue:before { position: absolute; top: 19px; left: 14px; width: 13px; height: 13px; content: ""; border: 2px solid #b68b3d; border-radius: 50%; background: var(--ink); }
+    .clue small { display: block; margin-bottom: 4px; color: #a29395; font-size: .68rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .clue.open { border-color: var(--gold); background: var(--paper); color: #32151a; box-shadow: 0 8px 24px #0004; }
+    .clue.open small { color: var(--cranberry); }
+    .clue.open strong { font: 1.08rem/1.12 "DM Serif Display", Georgia, serif; }
+    .quiz-main { min-width: 0; position: relative; }
+    .quiz-toolbar { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .question-count { color: var(--muted); font-size: .85rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .timer { width: 54px; height: 54px; display: grid; flex: 0 0 auto; place-items: center; border: 3px solid var(--gold); border-radius: 50%; background: var(--cream); color: var(--wine); font-size: 1.3rem; font-weight: 900; }
+    .timer.low { border-color: #ff9a9f; background: var(--red); color: white; animation: blink .7s infinite; }
+    .lifelines { display: flex; gap: 7px; }
+    .lifeline { min-height: 40px; padding: 0 11px; border: 1px solid #f4d89355; border-radius: 999px; background: #ffffff0a; color: var(--cream); cursor: pointer; font-size: .73rem; font-weight: 900; }
+    .lifeline:disabled { opacity: .35; cursor: default; }
+    .question-card { min-height: 150px; display: grid; place-items: center; padding: 24px clamp(18px, 4vw, 52px); border: 1px solid var(--gold); border-radius: 22px; background: linear-gradient(145deg, #fffaf0, #e8dcc5); box-shadow: 0 18px 44px #0006; color: #291219; text-align: center; }
+    .question-card h2 { margin: 0; font: clamp(1.6rem, 3vw, 2.7rem)/1.08 "DM Serif Display", Georgia, serif; }
+    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .answer { min-height: 66px; padding: 9px 13px; display: flex; align-items: center; gap: 12px; border: 1px solid #f4d89355; border-radius: 13px; background: linear-gradient(160deg, #681620, #3b1017); color: var(--cream); cursor: pointer; font-size: clamp(.85rem, 1.3vw, 1.05rem); font-weight: 800; text-align: left; transition: transform .16s, border-color .16s, opacity .2s; }
+    .answer:not(:disabled):hover { transform: translateY(-2px); border-color: var(--gold-light); }
+    .answer-letter { width: 34px; height: 34px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--cream); color: var(--wine); }
+    .answer.selected { background: linear-gradient(150deg, #ffedba, #d4a84e); color: #321017; }
+    .answer.correct { border-color: #9ff0c3; background: linear-gradient(145deg, #4eb780, #226849); color: white; }
+    .answer.wrong { background: linear-gradient(145deg, #c33441, #73131d); }
+    .answer.gone { visibility: hidden; pointer-events: none; }
+    .answer:disabled { cursor: default; }
+    .host-message { min-height: 72px; margin-top: 12px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #f4d89355; border-radius: 15px; background: #100609c9; color: #e9dddd; font-size: .9rem; }
+    .host-message button { flex: 0 0 auto; }
+    .ladder { display: flex; flex-direction: column-reverse; gap: 7px; }
+    .rung { min-height: 54px; padding: 8px 12px; display: flex; align-items: center; gap: 9px; border: 1px solid #ffffff12; border-radius: 10px; color: #a79a9b; font-size: .8rem; }
+    .rung b { color: var(--gold); }
+    .rung.current { transform: scale(1.03); border-color: transparent; background: linear-gradient(90deg, #d8aa50, #ffedb9); color: #37121a; box-shadow: 0 8px 20px #0006; }
+    .rung.current b { color: var(--cranberry); }
+
+    .guess-layout { display: grid; grid-template-columns: minmax(210px, .8fr) minmax(460px, 1.8fr); gap: clamp(20px, 5vw, 72px); align-items: start; }
+    .guess-title { margin: 8px 0 20px; font: clamp(2.5rem, 5vw, 4.5rem)/.96 "DM Serif Display", Georgia, serif; }
+    .flight-board { overflow: hidden; border: 1px solid #e4c981; border-radius: 18px; background: var(--paper); color: #281319; box-shadow: 0 20px 50px #0006; }
+    .flight-head, .flight { display: grid; grid-template-columns: 52px 90px minmax(100px, 1fr) minmax(90px, .8fr) 54px; align-items: center; gap: 8px; }
+    .flight-head { min-height: 48px; padding: 0 14px; background: #381017; color: var(--gold-light); font-size: .65rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .flight { width: 100%; min-height: 75px; padding: 8px 14px; border: 0; border-top: 1px solid #d5c9b0; background: transparent; color: inherit; cursor: pointer; text-align: left; }
+    .flight:hover, .flight.selected { background: #e7d39a; }
+    .flight strong { font-size: 1.1rem; }
+    .flight .destination { font: 1.5rem "DM Serif Display", Georgia, serif; }
+    .gate { padding: 5px 3px; border-radius: 7px; background: #341017; color: white; font-weight: 900; text-align: center; }
+    .guess-bottom { min-height: 64px; margin-top: 15px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #e8d9d7; }
+    .putt-wrap { width: min(1050px, 100%); text-align: center; }
+    .putt-title { margin: 8px 0 22px; font: clamp(2.4rem, 5vw, 4.5rem)/.96 "DM Serif Display", Georgia, serif; }
+    .green { height: clamp(260px, 47vh, 500px); position: relative; overflow: hidden; border: 7px solid #e1c47b; border-radius: 160px 160px 34px 34px; background: linear-gradient(180deg, #fff9eb 0 18%, #f5ead1 18% 100%); box-shadow: 0 24px 60px #0007; }
+    .green:before { position: absolute; inset: 40px 8% 12px; content: ""; border-radius: 50%; background: radial-gradient(ellipse, #42976a, #1d5e40 75%); }
+    .green-hole { width: 32px; height: 18px; position: absolute; top: 52%; right: 15%; border-radius: 50%; background: #16090c; box-shadow: 0 3px 0 #f7f0e2; }
+    .green-ball { width: 20px; height: 20px; position: absolute; top: 51%; left: 15%; z-index: 1; border-radius: 50%; background: white; box-shadow: 0 5px 9px #0007; transition: left .5s ease, top .5s ease; }
+    .aim-line { height: 3px; position: absolute; z-index: 1; top: calc(51% + 9px); left: calc(15% + 20px); width: 68%; border-top: 3px dashed #fff8d8a8; transform-origin: left center; }
+    .meter { width: min(560px, 80%); height: 30px; position: relative; margin: 20px auto 0; overflow: hidden; border: 2px solid #f5db93; border-radius: 999px; background: #230b10; }
+    .meter-zone { width: 18%; height: 100%; position: absolute; left: 62%; background: #55c289; }
+    .meter-marker { width: 8px; position: absolute; top: 0; bottom: 0; left: 0; background: #fff5cf; box-shadow: 0 0 9px white; }
+    .stage-action { min-height: 72px; margin-top: 18px; }
+    .wrap-area { width: min(850px, 100%); min-height: 390px; position: relative; overflow: hidden; display: grid; place-items: center; border: 2px solid var(--gold); border-radius: 24px; background: repeating-conic-gradient(#fff8e9 0 8deg, #f1e2c6 8deg 16deg); box-shadow: 0 26px 70px #0008; color: #31151a; }
+    .gift-reveal { padding: 26px; text-align: center; }
+    .gift-reveal h2 { margin: 8px 0; color: var(--cranberry); font: clamp(4rem, 10vw, 8.5rem)/.9 "DM Serif Display", Georgia, serif; }
+    .gift-reveal p { margin: 8px 0; font-size: 1.1rem; font-weight: 800; }
+    .wrapping { position: absolute; inset: 0; display: grid; place-items: center; background: repeating-linear-gradient(45deg, #a81928 0 28px, #c92c3b 28px 56px); transition: clip-path .4s ease; }
+    .wrap-cross { width: 100%; height: 100%; position: absolute; background: linear-gradient(90deg, transparent 42%, #f0cc78 42% 58%, transparent 58%), linear-gradient(0deg, transparent 40%, #f0cc78 40% 58%, transparent 58%); }
+    .wrap-knot { width: 120px; height: 100px; z-index: 1; border: 18px solid #ffe6a1; border-radius: 50%; box-shadow: 0 4px 12px #0007; }
+    .boarding-pass { width: min(950px, 100%); min-height: 250px; margin-top: 18px; display: grid; grid-template-columns: 1fr 150px; overflow: hidden; border-radius: 18px; background: var(--cream); color: #281319; box-shadow: 0 20px 55px #0008; }
+    .pass-main { padding: 20px 26px; }
+    .pass-title { padding-bottom: 10px; border-bottom: 2px dashed #2b171b44; color: var(--cranberry); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .route { margin: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .route strong { font-size: clamp(2.4rem, 5vw, 4rem); }
+    .pass-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .pass-fields small { display: block; color: var(--cranberry); font-size: .67rem; font-weight: 900; text-transform: uppercase; }
+    .pass-fields strong { font-size: .9rem; }
+    .pass-stub { display: grid; place-items: center; border-left: 2px dashed #2b171b44; text-align: center; }
+    .pass-stub strong { display: block; font-size: 3.8rem; }
+    .signoff { margin: 18px 0 0; color: #f1e4dc; font: italic 1.5rem "DM Serif Display", Georgia, serif; }
+    .final-actions { margin-top: 16px; }
+
+    .remote-page { min-height: 100vh; padding: max(14px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)); background: radial-gradient(ellipse at 50% 0, #761622, #350d13 48%, #17070a); }
+    .remote-head { max-width: 560px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .remote-head strong { font: 1.35rem "DM Serif Display", Georgia, serif; }
+    .remote-content { width: min(560px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .remote-content h2 { margin: 4px 0; font: 2rem "DM Serif Display", Georgia, serif; }
+    .remote-question { padding: 16px; border-radius: 16px; background: var(--cream); color: #291319; }
+    .remote-question small { display: block; margin-bottom: 5px; color: var(--cranberry); font-weight: 900; }
+    .remote-question strong { font: 1.35rem/1.15 "DM Serif Display", Georgia, serif; }
+    .remote-answer { min-height: 58px; padding: 8px 12px; display: flex; align-items: center; gap: 12px; border: 1px solid #f4d89366; border-radius: 12px; background: #58121b; color: white; cursor: pointer; text-align: left; font-weight: 800; }
+    .remote-answer i { width: 34px; height: 34px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--cream); color: var(--wine); font-style: normal; }
+    .remote-answer.selected { background: var(--gold-light); color: #321017; }
+    .remote-answer:disabled { opacity: .4; }
+    .remote-action { min-height: 58px; border: 0; border-radius: 999px; background: linear-gradient(#ffe8ad, #d5aa51); color: #341017; font-weight: 900; }
+    .remote-big { min-height: 35vh; border: 0; border-radius: 38%; background: radial-gradient(circle at 38% 30%, #fff0bb, #d2a44c 58%, #98692e); color: #341017; font-size: clamp(2.2rem, 10vw, 3.5rem); font-weight: 900; box-shadow: 0 12px 0 #68481e, 0 25px 48px #0008; }
+    .remote-lifelines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .remote-lifelines button { min-height: 50px; border: 1px solid var(--gold); border-radius: 999px; background: #260a0f; color: white; font-size: .76rem; font-weight: 900; }
+    .remote-lifelines button:disabled { opacity: .35; }
+    .remote-note { color: var(--muted); text-align: center; }
+    .remote-clues { padding: 12px; border-radius: 14px; background: var(--cream); color: #291319; }
+    .remote-clues p { margin: 5px 0; font: 1rem "DM Serif Display", Georgia, serif; }
+    .remote-clues b { margin-right: 8px; color: var(--cranberry); }
+    .overlay { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 20px; background: #100609eF; }
+    .overlay-card { width: min(720px, 100%); padding: clamp(24px, 5vw, 54px); border: 1px solid var(--gold); border-radius: 24px; background: linear-gradient(145deg, #63141e, #2c0a10); text-align: center; box-shadow: 0 30px 90px #0009; }
+    .overlay-card h2 { margin: 10px 0; font: clamp(2.5rem, 7vw, 4.6rem)/.95 "DM Serif Display", Georgia, serif; }
+    .overlay-card p { color: #e5d7d4; line-height: 1.5; }
+    .overlay-options { display: grid; gap: 8px; margin: 18px 0; }
+    .overlay-options button { min-height: 48px; border: 1px solid #f4d89366; border-radius: 12px; background: #ffffff0b; color: white; cursor: pointer; font-weight: 800; }
+    .toast { position: fixed; z-index: 30; right: 18px; bottom: 18px; padding: 11px 16px; border: 1px solid #f4d89388; border-radius: 999px; background: #18080c; color: var(--gold-light); opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; }
+    .toast.show { opacity: 1; transform: none; }
+    @media (max-width: 980px) {
+      .quiz-grid { grid-template-columns: minmax(0, 2fr) minmax(150px, .8fr); }
+      .clues-column { display: none; }
+      .guess-layout { grid-template-columns: 1fr; }
+      .guess-layout .clues-column { display: block; order: 2; }
+      .guess-layout .clue-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+      .guess-layout .clue { min-height: 90px; margin: 0; }
+    }
+    @media (max-width: 650px) {
+      .device-grid { grid-template-columns: 1fr; }
+      .device-choice { min-height: 115px; }
+      .topbar { height: 68px; }
+      .brand { font-size: 1rem; }
+      .brand-mark { width: 40px; height: 40px; }
+      .stage { min-height: calc(100vh - 68px); padding: 12px 14px 28px; }
+      .welcome { grid-template-columns: 1fr; gap: 4px; text-align: center; }
+      .hero-art { min-height: 210px; }
+      .hero-halo { width: 195px; }
+      .hero-gift { width: 130px; }
+      .hero-bow:before, .hero-bow:after { border-width: 8px; }
+      .welcome h1 { font-size: clamp(2.7rem, 13vw, 4.6rem); }
+      .welcome-copy { margin: 14px auto 18px; font-size: 1rem; }
+      .key-hint { display: block; margin: 10px 0 0; }
+      .quiz-grid { grid-template-columns: 1fr; }
+      .ladder-column { display: none; }
+      .quiz-toolbar { flex-wrap: wrap; }
+      .lifelines { width: 100%; justify-content: space-between; order: 2; }
+      .lifeline { flex: 1; padding: 0 4px; }
+      .question-card { min-height: 125px; padding: 18px; }
+      .answers { gap: 8px; }
+      .answer { min-height: 58px; padding: 7px; gap: 7px; font-size: .78rem; }
+      .answer-letter { width: 27px; height: 27px; }
+      .host-message { flex-direction: column; align-items: stretch; text-align: center; }
+      .host-message .gold-button { min-height: 48px; }
+      .guess-layout .clue-list { grid-template-columns: 1fr 1fr; }
+      .flight-head, .flight { grid-template-columns: 34px 52px minmax(70px, 1fr) minmax(65px, .8fr) 38px; gap: 4px; padding-inline: 8px; }
+      .flight-head { font-size: .53rem; }
+      .flight { min-height: 62px; font-size: .68rem; }
+      .flight .destination { font-size: 1.15rem; }
+      .flight strong { font-size: .85rem; }
+      .gate { font-size: .72rem; }
+      .guess-bottom { align-items: stretch; flex-direction: column; }
+      .green { height: 300px; border-radius: 100px 100px 26px 26px; }
+      .wrap-area { min-height: 320px; }
+      .boarding-pass { grid-template-columns: 1fr 86px; }
+      .pass-main { padding: 14px; }
+      .pass-fields { grid-template-columns: 1fr 1fr; }
+      .pass-stub strong { font-size: 2.7rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *:before, *:after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main id="picker" class="picker">
+    <div class="picker-inner">
+      <div class="seal" aria-hidden="true">🎁</div>
+      <div class="eyebrow">A Christmas special</div>
+      <h1 class="serif">Mummy's Game Show</h1>
+      <p>Five questions, five clues, and one very special surprise. Open the show on the big screen and use a phone as the remote—or play it all on one device.</p>
+      <div class="device-grid">
+        <button class="device-choice" id="start-tv"><span class="icon" aria-hidden="true">📺</span><strong>This is the TV</strong><small>Show the game and play here</small></button>
+        <button class="device-choice" id="start-remote"><span class="icon" aria-hidden="true">📱</span><strong>This is Mummy's remote</strong><small>Answer on a second tab or device</small></button>
+      </div>
+      <p class="connection-note">The remote syncs between tabs and windows on the same device/browser. For a TV and phone on separate devices, use the on-screen TV controls or add a realtime service later.</p>
+    </div>
+  </main>
+
+  <main id="tv-app" class="app" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">M</span><span>Mummy's Christmas Game Show</span></div>
+      <div class="connection" id="tv-connection"><i></i><span>TV controls ready</span></div>
+    </header>
+    <div class="stage" id="stage"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="overlay" id="overlay" hidden><div class="overlay-card" id="overlay-card"></div></div>
+  </main>
+
+  <main id="remote-app" class="remote-page" hidden>
+    <header class="remote-head"><strong>Mummy's remote</strong><span class="connection" id="remote-connection"><i></i><span>Looking for the TV…</span></span></header>
+    <div class="remote-content" id="remote-content"></div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const QUESTIONS = [
+        { question: "In the Twelve Days of Christmas, what arrives on the fifth day?", answers: ["Five gold rings", "Five turtle doves", "Five French hens", "Five mince pies"], correct: 0 },
+        { question: "How do you say “Merry Christmas” in Igbo?", answers: ["Barka da Kirsimeti", "Ekeresimesi ọma", "E ku odun Keresimisi", "Feliz Navidad"], correct: 1 },
+        { question: "What do golfers shout to warn people a ball is coming?", answers: ["Timber!", "Heads up, love!", "Fore!", "Mind yourself!"], correct: 2 },
+        { question: "Be honest, Mummy… who is your favourite child?", answers: ["Jess", "KC", "Anwurika", "Chidinma", "Chigozie"], correct: 0, favourite: true },
+        { question: "In Ireland, which day is Nollaig na mBan, Women's Christmas?", answers: ["6 January", "24 December", "1 January", "26 December"], correct: 0 }
+      ];
+      const CLUES = [
+        "It won't fit under the tree.",
+        "Early summer. Three nights. No cooking.",
+        "You'll wake up beside the Adriatic.",
+        "A nod means no there. A shake means yes.",
+        "You'll land at Mother Teresa Airport."
+      ];
+      const DESTINATIONS = [
+        { time: "07:05", name: "Split", country: "Croatia", gate: "A4" },
+        { time: "07:40", name: "Bari", country: "Italy", gate: "B9" },
+        { time: "08:15", name: "Tirana", country: "Albania", gate: "C3" },
+        { time: "08:50", name: "Tivat", country: "Montenegro", gate: "D7" }
+      ];
+      const PRIZES = ["A mince pie", "A selection box", "A Christmas jumper", "A golden bauble", "The mystery present"];
+      const LABELS = ["A", "B", "C", "D", "E"];
+      const initialState = () => ({
+        scene: "welcome", question: 0, selected: null, phase: "ready", clueCount: 0,
+        eliminated: [], used: { fifty: false, family: false, phone: false },
+        caption: "Ready when you are, Mummy.", chosenFlight: null,
+        putt: { phase: "aim", attempts: 0, marker: 0.08 }, tears: 0, revealed: false
+      });
+      let state = initialState();
+      let role = "";
+      let bus = null;
+      let connected = false;
+      let questionInterval = 0;
+      let powerInterval = 0;
+      let questionSeconds = 30;
+      let toastTimer = 0;
+      let overlayTimer = 0;
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+      function transmit(type, data = {}) {
+        if (role === "remote") bus?.postMessage({ type: "action", action: { type, ...data } });
+        else handle({ type, ...data });
+      }
+      function broadcast() {
+        if (role === "tv") {
+          state.seconds = questionSeconds;
+          bus?.postMessage({ type: "state", state });
+        }
+      }
+      function setScene(name) {
+        state.scene = name;
+        render();
+      }
+      function toast(message) {
+        const node = $("#toast");
+        node.textContent = message;
+        node.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => node.classList.remove("show"), 1800);
+      }
+      function setConnection() {
+        const tv = $("#tv-connection");
+        const remote = $("#remote-connection");
+        if (tv) {
+          tv.innerHTML = `<i class="${connected ? "online" : ""}"></i><span>${connected ? "Remote connected" : "TV controls ready"}</span>`;
+        }
+        if (remote) {
+          remote.innerHTML = `<i class="${connected ? "online" : ""}"></i><span>${connected ? "Connected" : "Looking for the TV…"}</span>`;
+        }
+      }
+      function connect() {
+        if (!("BroadcastChannel" in window)) {
+          toast("This browser does not support remote sync.");
+          return;
+        }
+        bus = new BroadcastChannel("mummy-christmas-game-show");
+        bus.onmessage = event => {
+          const message = event.data;
+          if (message?.type === "hello") {
+            connected = true;
+            setConnection();
+            broadcast();
+          } else if (role === "tv" && message?.type === "action") {
+            handle(message.action);
+          } else if (role === "remote" && message?.type === "state" && message.state) {
+            state = message.state;
+            connected = true;
+            setConnection();
+            renderRemote();
+          }
+        };
+        bus.postMessage({ type: "hello" });
+        if (role === "remote") {
+          const retry = setInterval(() => {
+            if (!$("#remote-app").hidden) bus?.postMessage({ type: "hello" });
+            else clearInterval(retry);
+          }, 1200);
+        }
+      }
+
+      function clueCards(all = false) {
+        const count = all ? CLUES.length : state.clueCount;
+        return CLUES.map((clue, index) => {
+          const open = index < count;
+          return `<div class="clue ${open ? "open" : ""}"><small>Clue ${index + 1}</small>${open ? `<strong>${escapeHtml(clue)}</strong>` : "Sealed"}</div>`;
+        }).join("");
+      }
+      function answerButtons() {
+        const q = QUESTIONS[state.question];
+        return q.answers.map((answer, index) => {
+          const disabled = state.phase !== "answering" || state.eliminated.includes(index);
+          const result = state.phase === "result";
+          const status = result && index === q.correct ? "correct" : result && index === state.selected ? "wrong" : "";
+          return `<button class="answer ${index === 4 && q.answers.length === 5 ? "wide" : ""} ${state.selected === index ? "selected" : ""} ${state.eliminated.includes(index) ? "gone" : ""} ${status}" data-pick="${index}" ${disabled ? "disabled" : ""}><span class="answer-letter">${LABELS[index]}</span><span>${escapeHtml(answer)}</span></button>`;
+        }).join("");
+      }
+      function ladder() {
+        return PRIZES.map((prize, index) => `<div class="rung ${index === state.question && state.phase !== "clue" ? "current" : ""}"><b>${index + 1}</b><span>${escapeHtml(prize)}</span></div>`).reverse().join("");
+      }
+      function currentAction() {
+        if (state.phase === "answering" && state.selected !== null) return `<button class="gold-button" data-do="lock">Final answer</button>`;
+        if (state.phase === "clue") return `<button class="gold-button" data-do="next">${state.question < 4 ? "Next question" : "See all clues"}</button>`;
+        return "";
+      }
+      function quizScreen() {
+        const q = QUESTIONS[state.question];
+        return `<div class="screen quiz-grid">
+          <aside class="clues-column"><h2 class="panel-heading">Your clues</h2><div class="clue-list">${clueCards()}</div></aside>
+          <section class="quiz-main">
+            <div class="quiz-toolbar"><span class="question-count">Question ${state.question + 1} of 5</span>
+              <div class="lifelines">${[
+                ["fifty", "50:50"], ["family", "Ask family"], ["phone", "Phone a child"]
+              ].map(([id, label]) => `<button class="lifeline" data-life="${id}" ${state.used[id] || state.phase !== "answering" ? "disabled" : ""}>${label}</button>`).join("")}</div>
+              <div class="timer ${questionSeconds <= 5 ? "low" : ""}" id="question-timer" aria-label="${questionSeconds} seconds remaining">${questionSeconds}</div>
+            </div>
+            <div class="question-card"><h2>${escapeHtml(q.question)}</h2></div>
+            <div class="answers">${answerButtons()}</div>
+            <div class="host-message"><span>${escapeHtml(state.caption)}</span>${currentAction()}</div>
+          </section>
+          <aside class="ladder-column"><h2 class="panel-heading">Playing for</h2><div class="ladder">${ladder()}</div></aside>
+        </div>`;
+      }
+      function guessScreen() {
+        return `<div class="screen guess-layout">
+          <aside class="clues-column"><h2 class="panel-heading">All five clues</h2><div class="clue-list">${clueCards(true)}</div></aside>
+          <section><div class="eyebrow">The big guess</div><h1 class="guess-title">Where in the world are you flying?</h1>
+            <div class="flight-board"><div class="flight-head"><span>Flight</span><span>Time</span><span>Destination</span><span>Country</span><span>Gate</span></div>
+            ${DESTINATIONS.map((flight, index) => `<button class="flight ${state.chosenFlight === index ? "selected" : ""}" data-flight="${index}"><strong>${LABELS[index]}</strong><span>${flight.time}</span><span class="destination">${flight.name}</span><span>${flight.country}</span><span class="gate">${flight.gate}</span></button>`).join("")}</div>
+            <div class="guess-bottom"><span>${state.chosenFlight === null ? "Pick the flight Santa has booked." : `${DESTINATIONS[state.chosenFlight].name}? One last challenge to find out.`}</span>${state.chosenFlight === null ? "" : '<button class="gold-button" data-do="putt-start">To the putting green</button>'}</div>
+          </section>
+        </div>`;
+      }
+      function puttScreen() {
+        const p = state.putt;
+        const buttonText = p.phase === "aim" ? "Lock aim" : p.phase === "power" ? "Putt!" : p.phase === "sunk" ? "Unwrap my present" : "Try again";
+        const instruction = p.phase === "aim" ? "Watch the line, then lock your aim." :
+          p.phase === "power" ? "Stop the moving marker in the green zone." :
+          p.phase === "sunk" ? "Hole in one! Mummy, you're a natural." :
+          p.attempts >= 3 ? "The green is going easy on you now." : "Just wide! Reset and have another go.";
+        return `<div class="screen putt-wrap"><div class="eyebrow">The Christmas classic</div><h1 class="putt-title">Sink the putt to unwrap your present</h1>
+          <div class="green"><div class="green-hole"></div><div class="aim-line" style="transform:rotate(${p.phase === "aim" ? Math.sin(Date.now() / 600) * 4 : 0}deg)"></div><div class="green-ball" style="left:${p.phase === "sunk" ? "83%" : "15%"}"></div></div>
+          <div class="meter" aria-label="Putt power"><div class="meter-zone"></div><div class="meter-marker" style="left:${Math.round(p.marker * 100)}%"></div></div>
+          <p>${instruction} ${p.attempts ? `Shots: ${p.attempts}` : ""}</p><button class="gold-button stage-action" data-do="putt-action">${buttonText}</button>
+        </div>`;
+      }
+      function unwrapScreen() {
+        const uncovered = state.revealed;
+        return `<div class="screen" style="display:grid;justify-items:center;text-align:center">
+          <div class="eyebrow">The moment of truth</div><h1 class="putt-title">Tear off the wrapping paper</h1>
+          <div class="wrap-area"><div class="gift-reveal"><div class="eyebrow" style="color:var(--cranberry)">Mummy, you're going to</div><h2>Albania!</h2><p>3–6 June 2027</p><p>Crowne Plaza Durrës, on the Adriatic</p></div>
+            ${uncovered ? "" : `<button class="wrapping" data-do="tear" aria-label="Tear off wrapping paper"><span class="wrap-cross"></span><span class="wrap-knot"></span></button>`}
+          </div>
+          <p>${uncovered ? "The surprise is yours!" : "Tap the present or press Tear on your remote."}</p>
+          ${uncovered ? '<button class="gold-button" data-do="boarding">See my boarding pass</button>' : ""}
+        </div>`;
+      }
+      function revealScreen() {
+        const days = Math.max(0, Math.ceil((new Date(2027, 5, 3) - new Date(new Date().setHours(0, 0, 0, 0))) / 86400000));
+        return `<div class="screen" style="display:grid;grid-template-columns:minmax(230px,.8fr) minmax(320px,1.2fr);gap:clamp(20px,5vw,70px);align-items:center">
+          <div style="min-height:390px;position:relative;overflow:hidden;border:8px solid var(--cream);border-radius:16px;background:linear-gradient(180deg,#f3a978 0 43%,#28778c 43% 72%,#eed19c 72%)">
+            <div style="position:absolute;top:17%;right:18%;width:95px;height:95px;border-radius:50%;background:#ffe5a7;box-shadow:0 0 60px #ffe5a766"></div>
+            <div style="position:absolute;left:8%;right:8%;bottom:28%;height:28%;background:#b97860;clip-path:polygon(0 100%,0 46%,14% 46%,14% 25%,31% 25%,31% 59%,54% 59%,54% 10%,77% 10%,77% 38%,100% 38%,100% 100%)"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;padding:16px;background:#310b12;text-align:center;font:2.5rem 'DM Serif Display',Georgia,serif">Durrës, Albania</div>
+          </div>
+          <div><div class="eyebrow">Merry Christmas, Mummy</div><h1 class="guess-title">Pack your bags. You're going to Albania!</h1>
+            <div class="boarding-pass"><div class="pass-main"><div class="pass-title">Mystery Present Air · Boarding pass</div><div class="route"><strong>DUB</strong><span>✈</span><strong>TIA</strong></div><div class="pass-fields">
+              <div><small>Passenger</small><strong>Mummy</strong></div><div><small>Dates</small><strong>3–6 June 2027</strong></div><div><small>Hotel</small><strong>Crowne Plaza Durrës</strong></div>
+              <div><small>Class</small><strong>VIP</strong></div><div><small>Nights</small><strong>Three by the sea</strong></div><div><small>Flight</small><strong>MP306</strong></div>
+            </div></div><div class="pass-stub"><div><small>Seat</small><strong>1A</strong><span>Window, obviously</span></div></div></div>
+            <p style="font-size:1.2rem;color:var(--gold-light)">${days} sleeps until the sun</p><p class="signoff">Merry Christmas, Mummy. You deserve this. All my love, Jess.</p>
+            <button class="gold-button final-actions" data-do="again">Play again</button>
+          </div>
+        </div>`;
+      }
+      function welcomeScreen() {
+        return `<section class="screen welcome"><div class="hero-art" aria-hidden="true"><div class="hero-halo"></div><div class="hero-gift"><span class="hero-bow"></span></div></div>
+          <div><div class="live-pill"><i></i>Live from Christmas HQ</div><h1>Who Wants to Unwrap the Mystery Present?</h1>
+            <div class="subhead">A Christmas special, starring Mummy</div><p class="welcome-copy">Five questions. Five sealed clues. Thirty seconds per question. One very big surprise.</p>
+            <button class="gold-button" data-do="start">Start the show</button><span class="key-hint">You can also use A–E, Enter, and 1–3.</span>
+          </div></section>`;
+      }
+      function render() {
+        if (role !== "tv") return;
+        const screens = { welcome: welcomeScreen, quiz: quizScreen, guess: guessScreen, putt: puttScreen, unwrap: unwrapScreen, reveal: revealScreen };
+        $("#stage").innerHTML = (screens[state.scene] || welcomeScreen)();
+        bindTv();
+        setConnection();
+        broadcast();
+      }
+      function startQuestionClock() {
+        clearInterval(questionInterval);
+        questionSeconds = 30;
+        questionInterval = setInterval(() => {
+          if (state.scene !== "quiz" || state.phase !== "answering") return clearInterval(questionInterval);
+          questionSeconds -= 1;
+          const timer = $("#question-timer");
+          if (timer) {
+            timer.textContent = questionSeconds;
+            timer.classList.toggle("low", questionSeconds <= 5);
+            timer.setAttribute("aria-label", `${questionSeconds} seconds remaining`);
+          }
+          broadcast();
+          if (questionSeconds <= 0) resolveAnswer(true);
+        }, 1000);
+      }
+      function stopQuestionClock() { clearInterval(questionInterval); questionInterval = 0; }
+      function resolveAnswer(timedOut = false) {
+        if (state.phase !== "answering") return;
+        stopQuestionClock();
+        state.phase = "locked";
+        state.caption = timedOut ? "Time's up. Let's see the answer…" : "Locked in…";
+        render();
+        setTimeout(() => {
+          if (state.phase !== "locked") return;
+          const q = QUESTIONS[state.question];
+          state.phase = "result";
+          state.caption = q.favourite
+            ? "The correct answer is Jess — she's the one sending you on holiday!"
+            : timedOut
+              ? `The answer was ${q.answers[q.correct]}. Mummy still gets her clue!`
+              : state.selected === q.correct
+                ? "Correct! Mummy, you're a star!"
+                : `Not quite — it was ${q.answers[q.correct]}. Mummy still gets her clue!`;
+          render();
+          setTimeout(() => {
+            if (state.phase !== "result") return;
+            state.phase = "clue";
+            state.clueCount = Math.max(state.clueCount, state.question + 1);
+            state.caption = `Clue ${state.question + 1}: ${CLUES[state.question]}`;
+            toast(`Clue ${state.question + 1} unlocked`);
+            render();
+          }, 1800);
+        }, timedOut ? 400 : 1500);
+      }
+      function newQuestion() {
+        if (state.question < 4) {
+          state.question += 1;
+          state.selected = null;
+          state.eliminated = [];
+          state.phase = "answering";
+          state.caption = "Choose an answer before the timer runs out.";
+          questionSeconds = 30;
+          render();
+          startQuestionClock();
+        } else {
+          state.scene = "guess";
+          state.caption = "";
+          render();
+        }
+      }
+      function openLife(kind) {
+        if (state.phase !== "answering" || state.used[kind]) return;
+        state.used[kind] = true;
+        if (kind === "fifty") {
+          const q = QUESTIONS[state.question];
+          if (q.favourite) {
+            state.caption = "Nice try, Mummy. No lifeline can save you from that question!";
+          } else {
+            const wrong = q.answers.map((_, index) => index).filter(index => index !== q.correct);
+            wrong.sort(() => Math.random() - .5);
+            state.eliminated = wrong.slice(0, 2);
+            if (state.eliminated.includes(state.selected)) state.selected = null;
+            state.caption = "Two wrong answers are out of play.";
+          }
+        } else {
+          renderOverlay(kind);
+          state.caption = kind === "family" ? "Get the family involved, then choose your answer." : "Call one of the children, then choose your answer.";
+        }
+        render();
+      }
+      function renderOverlay(kind) {
+        const card = $("#overlay-card");
+        const title = kind === "family" ? "Ask the family" : "Phone a child";
+        const text = kind === "family" ? "Let everyone vote out loud, then get back to the question." : "Pick someone to call. Read them the question and all the answers!";
+        const options = kind === "phone"
+          ? `<div class="overlay-options">${["Jess", "KC", "Anwurika", "Chidinma", "Chigozie"].map(name => `<button data-child="${name}">Call ${name}</button>`).join("")}</div>`
+          : "";
+        card.innerHTML = `<div class="eyebrow">Lifeline</div><h2>${title}</h2><p>${text}</p>${options}<button class="gold-button" data-close-overlay>Back to the question</button>`;
+        $("#overlay").hidden = false;
+        clearTimeout(overlayTimer);
+        overlayTimer = setTimeout(() => { $("#overlay").hidden = true; }, 12000);
+        card.querySelectorAll("[data-child]").forEach(button => button.addEventListener("click", () => {
+          toast(`Calling ${button.dataset.child}…`);
+          $("#overlay").hidden = true;
+        }));
+        $("[data-close-overlay]", card).addEventListener("click", () => { $("#overlay").hidden = true; });
+      }
+      function startPutt() {
+        state.scene = "putt";
+        state.putt = { phase: "aim", attempts: 0, marker: 0.08 };
+        render();
+      }
+      function stopPowerMeter() { clearInterval(powerInterval); powerInterval = 0; }
+      function startPowerMeter() {
+        stopPowerMeter();
+        powerInterval = setInterval(() => {
+          if (state.putt.phase !== "power") return stopPowerMeter();
+          const p = state.putt;
+          p.marker += p.direction || .024;
+          if (p.marker >= .98) { p.marker = .98; p.direction = -.024; }
+          if (p.marker <= .02) { p.marker = .02; p.direction = .024; }
+          const marker = $(".meter-marker");
+          if (marker) marker.style.left = `${p.marker * 100}%`;
+          broadcast();
+        }, 30);
+      }
+      function doPutt() {
+        const p = state.putt;
+        if (p.phase === "aim") {
+          p.phase = "power";
+          p.direction = .024;
+          p.marker = .04;
+          render();
+          startPowerMeter();
+        } else if (p.phase === "power") {
+          stopPowerMeter();
+          const success = (p.marker > .62 && p.marker < .82) || p.attempts >= 2;
+          p.attempts += 1;
+          p.phase = success ? "sunk" : "miss";
+          if (success) {
+            toast("Hole in one!");
+            setTimeout(() => { if (state.putt.phase === "sunk") { state.scene = "unwrap"; render(); } }, 1300);
+          } else {
+            p.phase = "aim";
+            p.marker = 0.08;
+          }
+          render();
+        } else if (p.phase === "miss") {
+          p.phase = "aim";
+          render();
+        } else if (p.phase === "sunk") {
+          state.scene = "unwrap";
+          render();
+        }
+      }
+      function tear() {
+        if (state.revealed) return;
+        state.tears += 1;
+        const cover = $(".wrapping");
+        const radius = Math.max(0, 100 - state.tears * 12);
+        if (cover) cover.style.clipPath = `circle(${radius}% at ${20 + state.tears * 7}% ${18 + (state.tears % 4) * 18}%)`;
+        if (state.tears >= 8) {
+          state.revealed = true;
+          render();
+          toast("The mystery present is yours!");
+        }
+        broadcast();
+      }
+      function handle(action) {
+        if (!action || typeof action.type !== "string") return;
+        switch (action.type) {
+          case "start":
+            state = initialState();
+            state.scene = "quiz";
+            state.phase = "answering";
+            state.caption = "Choose an answer before the timer runs out.";
+            render();
+            startQuestionClock();
+            break;
+          case "pick":
+            if (state.phase === "answering" && !state.eliminated.includes(action.index)) {
+              state.selected = action.index;
+              state.caption = `${LABELS[action.index]}: ${QUESTIONS[state.question].answers[action.index]}. Final answer?`;
+              render();
+            }
+            break;
+          case "lock": resolveAnswer(false); break;
+          case "next": if (state.phase === "clue") newQuestion(); break;
+          case "life": openLife(action.kind); break;
+          case "flight":
+            if (Number.isInteger(action.index) && action.index >= 0 && action.index < DESTINATIONS.length) {
+              state.chosenFlight = action.index;
+              render();
+            }
+            break;
+          case "putt-start": startPutt(); break;
+          case "putt-action": doPutt(); break;
+          case "tear": tear(); break;
+          case "boarding":
+            if (state.revealed) { state.scene = "reveal"; render(); }
+            break;
+          case "again":
+            stopQuestionClock();
+            stopPowerMeter();
+            state = initialState();
+            render();
+            break;
+          default: break;
+        }
+        broadcast();
+      }
+      function bindTv() {
+        $("#stage").querySelectorAll("[data-do]").forEach(button => button.addEventListener("click", () => transmit(button.dataset.do)));
+        $("#stage").querySelectorAll("[data-pick]").forEach(button => button.addEventListener("click", () => transmit("pick", { index: Number(button.dataset.pick) })));
+        $("#stage").querySelectorAll("[data-life]").forEach(button => button.addEventListener("click", () => transmit("life", { kind: button.dataset.life })));
+        $("#stage").querySelectorAll("[data-flight]").forEach(button => button.addEventListener("click", () => transmit("flight", { index: Number(button.dataset.flight) })));
+      }
+      function remoteButton(label, type, className = "remote-action", data = {}) {
+        const attributes = Object.entries(data).map(([key, value]) => `data-${key}="${escapeHtml(value)}"`).join(" ");
+        return `<button class="${className}" data-send="${type}" ${attributes}>${escapeHtml(label)}</button>`;
+      }
+      function renderRemote() {
+        if (role !== "remote") return;
+        const root = $("#remote-content");
+        let content = "";
+        if (state.scene === "welcome") {
+          content = `<h2>Ready, Mummy?</h2><p class="remote-note">Look at the TV, then press the big button.</p>${remoteButton("Start the show", "start", "remote-big")}`;
+        } else if (state.scene === "quiz") {
+          const q = QUESTIONS[state.question];
+          content = `<div class="remote-question"><small>Question ${state.question + 1} of 5 · ${state.seconds ?? 30}s</small><strong>${escapeHtml(q.question)}</strong></div>
+            ${q.answers.map((answer, index) => state.eliminated.includes(index) ? "" : `<button class="remote-answer ${state.selected === index ? "selected" : ""}" data-send="pick" data-index="${index}" ${state.phase !== "answering" ? "disabled" : ""}><i>${LABELS[index]}</i><span>${escapeHtml(answer)}</span></button>`).join("")}`;
+          if (state.phase === "answering" && state.selected !== null) content += remoteButton("Final answer", "lock");
+          if (state.phase === "clue") content += remoteButton(state.question < 4 ? "Next question" : "See all clues", "next");
+          if (state.phase === "answering") content += `<div class="remote-lifelines">${[
+            ["50:50", "fifty"], ["Ask family", "family"], ["Phone a child", "phone"]
+          ].map(([label, kind]) => `<button data-send="life" data-kind="${kind}" ${state.used[kind] ? "disabled" : ""}>${label}</button>`).join("")}</div>`;
+          if (state.clueCount) content += `<div class="remote-clues"><strong>Your clues</strong>${CLUES.slice(0, state.clueCount).map((clue, i) => `<p><b>${i + 1}</b>${escapeHtml(clue)}</p>`).join("")}</div>`;
+          if (state.phase === "locked" || state.phase === "result") content += `<p class="remote-note">${escapeHtml(state.caption)}</p>`;
+        } else if (state.scene === "guess") {
+          content = `<h2>Where are you flying?</h2><p class="remote-note">Check your clues, then pick a flight.</p>
+            ${DESTINATIONS.map((flight, index) => `<button class="remote-answer ${state.chosenFlight === index ? "selected" : ""}" data-send="flight" data-index="${index}"><i>${LABELS[index]}</i><span>${flight.name}<br><small>${flight.country} · ${flight.time}</small></span></button>`).join("")}
+            ${state.chosenFlight === null ? "" : remoteButton("To the putting green", "putt-start")}`;
+        } else if (state.scene === "putt") {
+          const label = state.putt.phase === "aim" ? "Lock aim" : state.putt.phase === "power" ? "Putt!" : state.putt.phase === "sunk" ? "Unwrap my present" : "Try again";
+          content = `<h2>The putting green</h2><p class="remote-note">Watch the TV. Stop the power marker in the green zone.</p>${remoteButton(label, "putt-action", "remote-big")}`;
+        } else if (state.scene === "unwrap") {
+          content = state.revealed ? `<h2>The surprise is yours!</h2>${remoteButton("See my boarding pass", "boarding")}` :
+            `<h2>Tear the wrapping!</h2><p class="remote-note">Tap as fast as you can.</p>${remoteButton("Tear!", "tear", "remote-big")}`;
+        } else if (state.scene === "reveal") {
+          content = `<h2>Merry Christmas, Mummy!</h2><p class="remote-note">Albania · 3–6 June 2027</p>${remoteButton("Play again", "again")}`;
+        }
+        root.innerHTML = content;
+        root.querySelectorAll("[data-send]").forEach(button => button.addEventListener("click", () => {
+          const data = {};
+          if (button.dataset.index !== undefined) data.index = Number(button.dataset.index);
+          if (button.dataset.kind) data.kind = button.dataset.kind;
+          transmit(button.dataset.send, data);
+        }));
+        setConnection();
+      }
+
+      $("#start-tv").addEventListener("click", () => {
+        role = "tv";
+        $("#picker").hidden = true;
+        $("#tv-app").hidden = false;
+        connect();
+        render();
+      });
+      $("#start-remote").addEventListener("click", () => {
+        role = "remote";
+        $("#picker").hidden = true;
+        $("#remote-app").hidden = false;
+        connect();
+        renderRemote();
+      });
+      $("#overlay").addEventListener("click", event => {
+        if (event.target === $("#overlay")) $("#overlay").hidden = true;
+      });
+      window.addEventListener("keydown", event => {
+        if (role !== "tv" || $("#tv-app").hidden) return;
+        const letter = event.key.toUpperCase();
+        const index = LABELS.indexOf(letter);
+        if (index >= 0 && state.scene === "quiz") transmit("pick", { index });
+        else if (index >= 0 && state.scene === "guess" && index < DESTINATIONS.length) transmit("flight", { index });
+        else if (event.key === "Enter" && state.scene === "quiz" && state.selected !== null) transmit("lock");
+        else if (event.key === "Enter" && state.scene === "welcome") transmit("start");
+        else if (event.key === "Enter" && state.phase === "clue") transmit("next");
+        else if (event.key === "Enter" && state.scene === "putt") transmit("putt-action");
+        else if (event.key === "Enter" && state.scene === "unwrap") transmit("tear");
+        else if (event.key === "1") transmit("life", { kind: "fifty" });
+        else if (event.key === "2") transmit("life", { kind: "family" });
+        else if (event.key === "3") transmit("life", { kind: "phone" });
+        else if (event.key === " " && state.scene === "unwrap") { event.preventDefault(); transmit("tear"); }
+      });
+      if (location.hash === "#tv") $("#start-tv").click();
+      else if (location.hash === "#remote") $("#start-remote").click();
+    })();
+  </script>
+</body>
+</html>
